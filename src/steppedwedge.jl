@@ -77,7 +77,7 @@ a gaussian model, the sample and the fitted model.
 function stepped_wedge(table; cluster, time, treatment, outcome, trials = nothing, individual = nothing,
         effect::AbstractString = "IT", estimand::AbstractString = "TATE", exposure = nothing,
         family::AbstractString = "gaussian")
-    Base.get_extension(@__MODULE__, :PollisEventStudiesMixedModelsExt) === nothing &&
+    Base.get_extension(@__MODULE__, :EventStudiesMixedModelsExt) === nothing &&
         throw(ArgumentError("the stepped-wedge mixed model needs MixedModels.jl: using MixedModels"))
     effect in ("IT", "ETI", "TEH") || throw(ArgumentError("effect is \"IT\", \"ETI\" or \"TEH\", not \"$effect\""))
     estimand in ("TATE", "PTE") || throw(ArgumentError("estimand is \"TATE\" or \"PTE\", not \"$estimand\""))

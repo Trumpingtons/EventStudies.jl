@@ -1,4 +1,4 @@
-# PollisEventStudies.jl
+# EventStudies.jl
 
 Intraday event studies of SEC filings and of the FOMC's releases, on the study folders [Pollis](https://pollis.org) keeps in `~/.pollis/event-studies`.
 
@@ -15,10 +15,20 @@ For the FOMC's releases (`source = "fomc"` in `study.toml`), Pollis captures the
 - `instruments.csv`: for each release, each instrument's Yahoo Finance symbol (the contract months follow from the release's month), its unit and its scale;
 - `prices/`: a file per release with the bars of each symbol.
 
+## Installation
+
+EventStudies.jl is registered in [PollisRegistry](https://github.com/Trumpingtons/PollisRegistry):
+
+```julia
+using Pkg
+Pkg.Registry.add(url = "https://github.com/Trumpingtons/PollisRegistry")
+Pkg.add("EventStudies")
+```
+
 ## Usage
 
 ```julia
-using PollisEventStudies
+using EventStudies
 
 results = run_study("path/to/study")   # prints the report and writes results/ in the folder
 ```
@@ -35,7 +45,7 @@ write_results(results, "results")
 For each period:
 
 - the average abnormal return (AAR) and the cumulative average abnormal return (CAAR) a minute at a time, from the filing and, for filings outside the regular session, from the next open, each with its cross-sectional t and the CAAR's 95% band (`caar_lower`, `caar_upper`, where there are two events or more), and each event's CAR a minute at a time (`curves`, and `open_curves` from the next open);
-- at the end of the period: the CAR's cross-sectional t, the Boehmer, Musumeci and Poulsen (1991) t on standardized CARs, the same t adjusted for the correlation of the events' abnormal returns (Kolari and Pynn&ouml;nen 2010), the generalized rank test (Kolari and Pynn&ouml;nen 2011), Cowan's (1992) generalized sign test, the Wilcoxon signed-rank test, abnormal volume (regular-session minutes after the filing against those before it) and abnormal volatility (the log of the realized volatility of the minute abnormal returns after the filing over that of as many regular-session minutes before it), each with its two-sided p-value.
+- at the end of the period: the CAR's cross-sectional t, the Boehmer, Masumeci and Poulsen (1991) t on standardized CARs, the same t adjusted for the correlation of the events' abnormal returns (Kolari and Pynn&ouml;nen 2010), the generalized rank test (Kolari and Pynn&ouml;nen 2011), Cowan's (1992) generalized sign test, the Wilcoxon signed-rank test, abnormal volume (regular-session minutes after the filing against those before it) and abnormal volatility (the log of the realized volatility of the minute abnormal returns after the filing over that of as many regular-session minutes before it), each with its two-sided p-value.
 
 A filing outside the regular session, in a period that follows the next open, is tested at the end of the period's minutes after the next open, where the market first trades on it. Events still capturing prices count up to the last complete minute. The standardized CARs need the estimation days, which Pollis captures for the market model only.
 
@@ -222,7 +232,7 @@ result.by_exposure                              # the effect at each exposure ti
 
 The result also has the standard deviations of the random effects, the intracluster correlation of a gaussian model and
 the fitted MixedModels.jl model; `report` prints it and `write_results` writes `sw-effects.csv` (by exposure time) and
-`sw-estimate.csv`. `PollisEventStudies.result_tables(result)` gives the tables `write_results` writes for any of the
+`sw-estimate.csv`. `EventStudies.result_tables(result)` gives the tables `write_results` writes for any of the
 panel estimators' results, each with its file's name, without writing them. In a study folder, `estimators = ["stepped_wedge"]`; the clusters are `cluster`, or else `unit`, and
 a TATE's exposure times go in the `[stepped_wedge]` table as `exposure = [2, 5]`:
 
@@ -251,7 +261,7 @@ exposure time 4).
 
 ## Vignette
 
-[Event Studies: a filing's minutes, a law's years](vignette/PollisEventStudies.pdf)
+[Event Studies: a filing's minutes, a law's years](vignette/EventStudies.pdf)
 
 ## License
 

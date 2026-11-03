@@ -1,5 +1,5 @@
-% Pollis Domain Packages: Market Event Studies (PollisEventStudies.jl) -- draft 1 (22 October 2026)
-% Compile with: latexmk -pdf dp_event_studies.tex && latexmk -c
+% Pollis Domain Packages: Market Event Studies (EventStudies.jl) -- draft 1 (22 October 2026)
+% Compile with: latexmk -pdf EventStudies.tex && latexmk -c
 \input{newmethods_style}
 
 % A package Pollis needs for a feature of its own, not one that reproduces a paper: its own header, key facts and credit
@@ -49,7 +49,7 @@
    trading that is not every minute, and the moves of rate futures at a release. The Julia event-study code we compared
    works on daily returns. Also the stepped-wedge mixed model with effects by exposure time, which R's steppedwedge
    has.}
-  {\fn{PollisEventStudies.jl}, registered in PollisRegistry: \fn{run\_study("path/to/study")}.}
+  {\fn{EventStudies.jl}, registered in PollisRegistry: \fn{run\_study("path/to/study")}.}
   {116 tests: synthetic studies whose answers are known, built minute by minute, and the panel estimators against R's
    fixest, did, fwildclusterboot and steppedwedge; no published intraday table yet (see Still open).}
 
@@ -130,7 +130,7 @@ still capturing prices count up to the last complete minute.
 \nmsub{Tests at the end of the period, each with its two-sided p-value}
 \begin{itemize}
   \item \textbf{The CAR's cross-sectional t.}
-  \item \textbf{Boehmer, Musumeci and Poulsen (1991)}: the t of the standardized CARs,
+  \item \textbf{Boehmer, Masumeci and Poulsen (1991)}: the t of the standardized CARs,
     $\mathrm{SCAR}_i = \mathrm{CAR}_i / (\hat\sigma_i \sqrt{L_i})$, with $\hat\sigma_i$ the standard deviation of a
     minute's abnormal return on the estimation days and $L_i$ the minutes of the period in which the stock or the
     benchmark has a bar (every minute of the session, whether the stock traded or not). Robust to the volatility an
@@ -219,7 +219,7 @@ Minutes from the next open, 1 events
      120       1     -0.062              -1.919
 
 At +120 minutes: CAR 0.978% (t = 0.675, p = 0.569, 3 events)
-Boehmer, Musumeci and Poulsen: mean standardized CAR 0.737 (t = 0.600, p = 0.609, 3 events)
+Boehmer, Masumeci and Poulsen: mean standardized CAR 0.737 (t = 0.600, p = 0.609, 3 events)
   adjusted for cross-correlation (Kolari and Pynnonen 2010, mean correlation -0.008): t = 0.608,
   p = 0.605
 Generalized rank test (Kolari and Pynnonen 2011): t = 0.713, p = 0.476
@@ -265,7 +265,7 @@ In Julia, \fn{results = analyse(read\_study(folder))} gives the same, a named tu
 \fn{report(results)} prints them and \fn{write\_results(results, folder)} writes them.
 
 \nmsection{The notebook}
-The Event Studies page computes nothing itself. It asks PollisEventStudies.jl, in a hidden Julia process with an
+The Event Studies page computes nothing itself. It asks EventStudies.jl, in a hidden Julia process with an
 environment of its own (the user's are never touched), for each study's results and draws them: the CAR of each event, the CAAR with its band, abnormal volume and volatility, why an event was left out,
 and the tests. The notebook is the optional export: the same package on the same folder, with the results written to
 files, which makes a study citable and reproducible without Pollis.
@@ -275,7 +275,7 @@ Each study folder has a \fn{study.ipynb} that Pollis writes when the study is ma
   \item \textbf{What the folder holds}: \fn{study.toml}, \fn{events.csv}, \fn{prices/} and \fn{news/} (the articles
     Google News lists from a day before each filing to a day after), and what the package computes from them.
   \item \textbf{Install and run.} The cell adds PollisRegistry when it is not among the registries, adds
-    PollisEventStudies when it is not installed and updates it when it is older than the study needs, then runs
+    EventStudies when it is not installed and updates it when it is older than the study needs, then runs
     \fn{run\_study} on the notebook's own folder (or the study's path, when the notebook was moved), which prints the
     report and writes \fn{results/}.
   \item \textbf{Each event}: \fn{results[1].events}, the table of the first period's events.
@@ -641,7 +641,7 @@ the 5 states never treated, the only clean controls, which is why its standard e
 \nmsection{References}
 {\footnotesize
 \nmref{bm2003}{Bertrand, M. and Mullainathan, S. (2003). Enjoying the quiet life? Corporate governance and managerial preferences. \emph{Journal of Political Economy} 111(5), 1043--1075. \nmdoi{10.1086/376950}}
-\nmref{bmp1991}{Boehmer, E., Musumeci, J. and Poulsen, A.\,B. (1991). Event-study methodology under conditions of event-induced variance. \emph{Journal of Financial Economics} 30(2), 253--272. \nmdoi{10.1016/0304-405X(91)90032-F}}
+\nmref{bmp1991}{Boehmer, E., Masumeci, J. and Poulsen, A.\,B. (1991). Event-study methodology under conditions of event-induced variance. \emph{Journal of Financial Economics} 30(2), 253--272. \nmdoi{10.1016/0304-405X(91)90032-F}}
 \nmref{blm2022}{Braghieri, L., Levy, R. and Makarin, A. (2022). Social media and mental health. \emph{American Economic Review} 112(11), 3660--3693. \nmdoi{10.1257/aer.20211218}}
 \nmref{cs2021}{Callaway, B. and Sant'Anna, P.\,H.\,C. (2021). Difference-in-differences with multiple time periods. \emph{Journal of Econometrics} 225(2), 200--230.\newline \nmdoi{10.1016/j.jeconom.2020.12.001}}
 \nmref{cgm2008}{Cameron, A.\,C., Gelbach, J.\,B. and Miller, D.\,L. (2008). Bootstrap-based improvements for inference with clustered errors. \emph{Review of Economics and Statistics} 90(3), 414--427. \nmdoi{10.1162/rest.90.3.414}}

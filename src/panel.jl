@@ -8,7 +8,7 @@ default `panel.csv`), its columns and the event times, as the keywords of `panel
 units, and a `[stepped_wedge]` table those of `stepped_wedge`, such as its effect; its clusters are `cluster`, or else
 `unit`, and a TATE's exposure times are given as `exposure = [first, last]`.
 """
-struct PanelStudy
+struct PanelEventStudy
     folder::String
     title::String
     data::String
@@ -55,18 +55,18 @@ function read_panel_study(folder, settings)
             throw(ArgumentError("[stepped_wedge]: exposure is a whole number or [first, last], not $exposure"))
         wedge[:exposure] = exposure[1]:exposure[2]
     end
-    PanelStudy(folder, get(settings, "title", basename(folder)), isabspath(data) ? data : joinpath(folder, data),
+    PanelEventStudy(folder, get(settings, "title", basename(folder)), isabspath(data) ? data : joinpath(folder, data),
         unique(estimators), options, callaway, wedge)
 end
 
 """
-    analyse(study::PanelStudy)
+    analyse(study::PanelEventStudy)
 
 The panel event study of the table in the study's folder by each of its estimators, as `panel_event_study`,
 `callaway_santanna` and `stepped_wedge` (after `using MixedModels`) with the keywords of its `study.toml`: a result
 each, in the order of `estimators`.
 """
-function analyse(study::PanelStudy; now = nothing)
+function analyse(study::PanelEventStudy; now = nothing)
     table = CSV.File(study.data)
     PanelStudyResult[e == "panel_event_study" ? panel_event_study(table; study.options...) :
         e == "callaway_santanna" ? callaway_santanna(table; study.callaway_options...) :
@@ -254,7 +254,7 @@ function panel_event_study(table; unit, time, outcome, cohort = nothing, treatme
     draws >= 100 || throw(ArgumentError("draws is at least 100"))
     multiplier && !uniform && throw(ArgumentError("multiplier gives the critical value of simultaneous bands: take uniform = true"))
     wild_weights in ("rademacher", "webb") || throw(ArgumentError("wild_weights is \"rademacher\" or \"webb\", not \"$wild_weights\""))
-    wild && Base.get_extension(@__MODULE__, :PollisEventStudiesWildBootTestsExt) === nothing &&
+    wild && Base.get_extension(@__MODULE__, :EventStudiesWildBootTestsExt) === nothing &&
         throw(ArgumentError("the wild cluster bootstrap needs WildBootTests.jl: using WildBootTests"))
     distribution in ("t", "normal") || throw(ArgumentError("distribution is \"t\" or \"normal\", not \"$distribution\""))
     (cohort === nothing) == (treatment === nothing) &&
@@ -472,4 +472,4 @@ end
 result_tables(result::PanelResult) =
     ["panel-effects.csv" => result.effects, "panel-cohorts.csv" => result.cohorts, "panel-pretrends.csv" => result.pretrends]
 
-heading(study::PanelStudy) = string(study.title, ": panel event study of ", basename(study.data))
+heading(study::PanelEventStudy) = string(study.title, ": panel event study of ", basename(study.data))

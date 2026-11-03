@@ -1,11 +1,11 @@
 """
-    PollisEventStudies
+    EventStudies
 
 Intraday event studies of SEC filings and of the FOMC's releases, on the folders Pollis keeps for them.
 
 A study of filings has `study.toml` (the benchmark, the model of normal returns and the periods), `events.csv` (the
 filings) and `prices/` (a file per filing with the minute bars of the stock and of the benchmark). For each period: the
-average and cumulative average abnormal returns a minute at a time with their cross-sectional t, the Boehmer, Musumeci
+average and cumulative average abnormal returns a minute at a time with their cross-sectional t, the Boehmer, Masumeci
 and Poulsen (1991) test on standardized CARs, and abnormal volume.
 
 A study of FOMC releases (`source = "fomc"` in `study.toml`) has `events.csv` (the releases), `instruments.csv` (each
@@ -21,7 +21,7 @@ stepped-wedge cluster randomized trial, for the mixed model of Hussey and Hughes
 
     results = run_study("~/.pollis/event-studies/my-study")
 """
-module PollisEventStudies
+module EventStudies
 
 using CSV, Tables, TOML, Dates, Statistics, Printf, LinearAlgebra
 import Random
@@ -65,7 +65,7 @@ struct Event
     complete::Bool
 end
 
-struct Study
+struct EventStudy
     folder::String
     title::String
     benchmark::String
@@ -119,13 +119,13 @@ function read_study(folder::AbstractString = pwd())
                 ismissing(row.next_open) ? nothing : utc(row.next_open), coalesce(row.status, "") == "complete"))
         end
     end
-    Study(folder, get(settings, "title", basename(folder)), get(settings, "benchmark", "^GSPC"),
+    EventStudy(folder, get(settings, "title", basename(folder)), get(settings, "benchmark", "^GSPC"),
         get(settings, "model", "marketAdjusted") == "marketModel", get(settings, "estimation_days", 5), periods, events,
         get(settings, "group_by", ""))
 end
 
 """The minute bars of an event's prices file, by symbol."""
-read_prices(study::Study, event::Event) = read_bars(joinpath(study.folder, "prices", event.accession * ".csv"), 1)
+read_prices(study::EventStudy, event::Event) = read_bars(joinpath(study.folder, "prices", event.accession * ".csv"), 1)
 
 """The bars of a prices file, by symbol, each spanning `minutes` from its time."""
 function read_bars(path, minutes)
@@ -221,7 +221,7 @@ and at the end of the period (for such a filing, the period's minutes after the 
 abnormal volume, abnormal volatility and beta, with `notes` on what it lacks (see `OUTCOMES`). Without the prices at its start, the
 reason it is left out, an `OUTCOMES` key.
 """
-function analyse_event(study::Study, period::Period, event::Event, now::DateTime)
+function analyse_event(study::EventStudy, period::Period, event::Event, now::DateTime)
     prices = read_prices(study, event)
     stock, benchmark = get(prices, event.ticker, nothing), get(prices, study.benchmark, nothing)
     stock === nothing && return "no_stock_prices"
@@ -510,7 +510,7 @@ what an event used lacks (see `OUTCOMES`). Events still capturing prices count u
 With `group_by` ("form", "item", "session", "ticker", or a function of the event that gives a group's name or
 several), the same for each group of events (`groups`, each with its `name`), as EventStudy.jl's groups do.
 """
-function analyse(study::Study; group_by = study.group_by, now::DateTime = Dates.now(UTC))
+function analyse(study::EventStudy; group_by = study.group_by, now::DateTime = Dates.now(UTC))
     grouped = !(group_by isa AbstractString && isempty(group_by))
     map(study.periods) do period
         tried = [(event, analyse_event(study, period, event, now)) for event in study.events]
@@ -560,9 +560,9 @@ function report(io::IO, results)
         tests = result.tests
         @printf(io, "\nAt +%d minutes: CAR %s%% (t = %s, p = %s, %d events)\n", period.after, format(tests.car), format(tests.car_t), format(tests.car_p), tests.car_events)
         if tests.bmp_events == 0
-            println(io, "Boehmer, Musumeci and Poulsen: needs the estimation days, which only the market model captures")
+            println(io, "Boehmer, Masumeci and Poulsen: needs the estimation days, which only the market model captures")
         else
-            @printf(io, "Boehmer, Musumeci and Poulsen: mean standardized CAR %s (t = %s, p = %s, %d events)\n", format(tests.bmp), format(tests.bmp_t), format(tests.bmp_p), tests.bmp_events)
+            @printf(io, "Boehmer, Masumeci and Poulsen: mean standardized CAR %s (t = %s, p = %s, %d events)\n", format(tests.bmp), format(tests.bmp_t), format(tests.bmp_p), tests.bmp_events)
             @printf(io, "  adjusted for cross-correlation (Kolari and Pynnonen 2010, mean correlation %s): t = %s, p = %s\n",
                 format(tests.correlation), format(tests.bmp_kp_t), format(tests.bmp_kp_p))
             @printf(io, "Generalized rank test (Kolari and Pynnonen 2011): t = %s, p = %s\n", format(tests.grank_t), format(tests.grank_p))
@@ -660,7 +660,7 @@ struct Contract
     scale::Float64
 end
 
-struct FomcStudy
+struct FomcEventStudy
     folder::String
     title::String
     instruments::Vector{String}
@@ -690,7 +690,7 @@ function read_fomc_study(folder, settings, periods)
             contracts[(row.accession, row.instrument)] = Contract(row.symbol, row.unit, parse(Float64, row.scale))
         end
     end
-    FomcStudy(folder, get(settings, "title", basename(folder)), get(settings, "instruments", String[]), periods, releases, contracts)
+    FomcEventStudy(folder, get(settings, "title", basename(folder)), get(settings, "instruments", String[]), periods, releases, contracts)
 end
 
 """
@@ -708,7 +708,7 @@ end
 Each instrument's move at a release from the start of the period, a value a minute from `-before` to `after` (a bar
 of five minutes holds its value for five); nothing for an instrument without the prices at the start.
 """
-function analyse_release(study::FomcStudy, period::Period, release::Release, now::DateTime)
+function analyse_release(study::FomcEventStudy, period::Period, release::Release, now::DateTime)
     prices = read_bars(joinpath(study.folder, "prices", release.accession * ".csv"), release.bar_minutes)
     known = release.complete ? typemax(DateTime) : now - SETTLE
     start = release.time - Minute(period.before)
@@ -740,14 +740,14 @@ struct FomcResult
 end
 
 """
-    analyse(study::FomcStudy; now = Dates.now(UTC))
+    analyse(study::FomcEventStudy; now = Dates.now(UTC))
 
 For each period of the study: each instrument's move at each release (`moves`, a table a release a row), the mean move
 with its cross-sectional t (`summary`), the mean move a minute at a time with its 95% band (`paths`, by instrument),
 and each release's move a minute at a time (`curves`, by instrument). Releases still
 capturing prices count up to the last complete minute before `now`.
 """
-function analyse(study::FomcStudy; now::DateTime = Dates.now(UTC))
+function analyse(study::FomcEventStudy; now::DateTime = Dates.now(UTC))
     map(study.periods) do period
         minutes = -period.before:period.after
         paths = [analyse_release(study, period, release, now) for release in study.releases]
@@ -812,10 +812,10 @@ include("panel.jl")
 include("callaway.jl")
 include("steppedwedge.jl")
 
-heading(study::Study) = string(study.title, ": benchmark ", study.benchmark, ", ",
+heading(study::EventStudy) = string(study.title, ": benchmark ", study.benchmark, ", ",
     study.market_model ? "market model on the $(study.estimation_days) trading days before" : "market-adjusted", "; ",
     length(study.events), " events with a ticker and an acceptance time")
-heading(study::FomcStudy) = string(study.title, ": FOMC releases; ", join(study.instruments, ", "), "; ", length(study.releases), " releases")
+heading(study::FomcEventStudy) = string(study.title, ": FOMC releases; ", join(study.instruments, ", "), "; ", length(study.releases), " releases")
 
 """
     run_study(folder = pwd(); group_by = nothing, now = Dates.now(UTC))
@@ -826,7 +826,7 @@ A study of filings is grouped by `group_by` (see `analyse`), or else as its `stu
 function run_study(folder::AbstractString = pwd(); group_by = nothing, now::DateTime = Dates.now(UTC))
     study = read_study(folder)
     println(heading(study))
-    results = study isa Study ? analyse(study; group_by = something(group_by, study.group_by), now) : analyse(study; now)
+    results = study isa EventStudy ? analyse(study; group_by = something(group_by, study.group_by), now) : analyse(study; now)
     report(results)
     write_results(results, joinpath(folder, "results"))
     results

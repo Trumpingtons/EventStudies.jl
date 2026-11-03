@@ -1,10 +1,10 @@
 # The stepped-wedge mixed model of stepped_wedge, through MixedModels.jl (MIT)
-module PollisEventStudiesMixedModelsExt
+module EventStudiesMixedModelsExt
 
-using PollisEventStudies, MixedModels
+using EventStudies, MixedModels
 using MixedModels.StatsModels: term
 
-function PollisEventStudies.mixed_fit(data, fixed, groups, slope; family, weights)
+function EventStudies.mixed_fit(data, fixed, groups, slope; family, weights)
     random = [term(1) | term(g) for g in groups]
     slope === nothing || push!(random, (term(0) + term(slope)) | term(:exposure))
     formula = term(:y) ~ foldl(+, [term(0); term.(fixed); random])

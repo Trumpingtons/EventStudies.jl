@@ -1,6 +1,6 @@
-name = "PollisEventStudies"
-uuid = "5ed72046-19de-49b5-a33c-d4f6124ce44a"
-version = "0.5.1"
+name = "EventStudies"
+uuid = "92fa5d5e-0ca8-47da-8ac8-68e8b4e348c8"
+version = "0.1.0"
 authors = ["Antonio Saragga Seabra"]
 
 [deps]
@@ -20,8 +20,8 @@ MixedModels = "ff71e718-51f3-5ec2-a782-8ffcbfa3c316"
 WildBootTests = "65c2e505-86ba-4c19-93f1-95506c1443d5"
 
 [extensions]
-PollisEventStudiesMixedModelsExt = "MixedModels"
-PollisEventStudiesWildBootTestsExt = "WildBootTests"
+EventStudiesMixedModelsExt = "MixedModels"
+EventStudiesWildBootTestsExt = "WildBootTests"
 
 [compat]
 CSV = "0.10, 1"

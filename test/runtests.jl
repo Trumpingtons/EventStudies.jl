@@ -1,4 +1,4 @@
-using PollisEventStudies, Test, Random, Dates, CSV, Tables, WildBootTests, MixedModels
+using EventStudies, Test, Random, Dates, CSV, Tables, WildBootTests, MixedModels
 
 const BENCHMARK = "^GSPC"
 const DAYS = Date.(2026, 10, [12, 13, 14, 15, 16, 19, 20])
@@ -148,7 +148,7 @@ STAGGERED = synthetic_panel(i -> i <= 15 ? 4 : i <= 30 ? 7 : i <= 45 ? 9 : 0,
 GAPS = map(c -> c[[(i = parse(Int, STAGGERED.unit[k][2:end]); isodd(i) || mod(7i + 3 * STAGGERED.year[k], 11) != 0)
     for k in eachindex(STAGGERED.unit)]], STAGGERED)
 
-@testset "PollisEventStudies" begin
+@testset "EventStudies" begin
     @testset "market model" begin
         folder = synthetic_study(mktempdir(); events = EVENTS)
         study = read_study(folder)
@@ -188,7 +188,7 @@ GAPS = map(c -> c[[(i = parse(Int, STAGGERED.unit[k][2:end]); isodd(i) || mod(7i
 
         output = sprint(report, results)
         @test occursin("Minutes from the next open, 1 events", output)
-        @test occursin("Boehmer, Musumeci and Poulsen: mean standardized CAR", output)
+        @test occursin("Boehmer, Masumeci and Poulsen: mean standardized CAR", output)
     end
 
     @testset "market-adjusted" begin
@@ -210,7 +210,7 @@ GAPS = map(c -> c[[(i = parse(Int, STAGGERED.unit[k][2:end]); isodd(i) || mod(7i
     end
 
     @testset "sign and signed-rank tests" begin
-        P = PollisEventStudies
+        P = EventStudies
         # Two of four estimation returns positive: half the CARs are expected positive, and three of four are
         cowan = P.generalized_sign([(car = car, sars = [1.0, -1.0, 2.0, -2.0]) for car in [1.0, 2.0, 3.0, -1.0]])
         @test cowan == (z = 1.0, positive = 3)
@@ -251,7 +251,7 @@ GAPS = map(c -> c[[(i = parse(Int, STAGGERED.unit[k][2:end]); isodd(i) || mod(7i
     end
 
     @testset "Kolari and Pynnonen" begin
-        P = PollisEventStudies
+        P = EventStudies
         rng = Xoshiro(2)
         times = DateTime(2026, 10, 19, 14, 31) .+ Minute.(0:199)
         shared = randn(rng, 200)
