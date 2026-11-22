@@ -261,7 +261,7 @@ exposure time 4).
 
 ## Vignette
 
-[Event Studies: a filing's minutes, a law's years](vignette/EventStudies.pdf)
+[Event Studies: a filing's minutes, a law's years](vignette/EventStudies.tex), its LaTeX source: Pollis compiles it in Help > Documentation > Package Vignettes.
 
 ## License
 
