@@ -1,6 +1,6 @@
 name = "EventStudies"
 uuid = "92fa5d5e-0ca8-47da-8ac8-68e8b4e348c8"
-version = "0.1.0"
+version = "0.1.1"
 authors = ["Antonio Saragga Seabra"]
 
 [deps]

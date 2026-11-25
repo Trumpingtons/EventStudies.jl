@@ -4,13 +4,13 @@
 
 % A package Pollis needs for a feature of its own, not one that reproduces a paper: its own header, key facts and credit
 \renewcommand{\nmdate}{22 October 2026}
-\fancyfoot[L]{\footnotesize\color{soft}\textbf{Pollis}\enspace Domain Packages\enspace·\enspace\nmtheme}
+\fancyfoot[L]{\footnotesize\color{soft}\textbf{Pollis}\enspace Domain Packages\enspace·\enspace\nmtheme\enspace·\enspace Draft}
 \renewcommand{\nmhead}[3]{%
   \renewcommand{\nmtheme}{#1}%
   \thispagestyle{fancy}%
   \begin{minipage}[c]{13mm}\pollislogo{11mm}\end{minipage}%
   \begin{minipage}[c]{\dimexpr\linewidth-13mm\relax}
-    {\color{navy}\Large\bfseries Pollis}\enspace{\color{soft}Domain Packages}\hfill
+    {\color{navy}\Large\bfseries Pollis}\enspace{\color{soft}Domain Packages}\enspace{\color{deepamber}\bfseries Draft}\hfill
     {\color{deepamber}\small\bfseries\MakeUppercase{#1}}
   \end{minipage}\par\vspace{7mm}
   {\color{navy}\fontsize{22}{26}\selectfont\bfseries #2}\par\vspace{4pt}
@@ -41,7 +41,7 @@
    or a rollout change, period by period, where it came first?}
 
 \factsheet
-  {\menupath{Compose \gt Workflows \gt Event Studies}: studies of the filings an alert on SEC filings fires, and of the
+  {\menupath{Model \gt Event Studies}: studies of the filings an alert on SEC filings fires, and of the
    FOMC's releases, and panel event studies. Pollis captures the minute prices into
    \fn{\textasciitilde/.pollis/event-studies}, and the page shows what the package computes from them as they come in;
    a \fn{study.ipynb} in each study's folder runs the same package, to export, cite and reproduce.}
