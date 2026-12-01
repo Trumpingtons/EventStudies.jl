@@ -49,7 +49,7 @@ end
 """
     wild_test(R, y, X, units, clusters, w; draws, rng, auxiliary, interval)
 
-The wild cluster bootstrap test (Roodman, MacKinnon, Nielsen and Webb 2019) that `R` times the coefficients of the
+The wild cluster bootstrap test (Roodman et al. 2019) that `R` times the coefficients of the
 weighted regression of `y` on `X` and unit effects is zero, the null imposed, the clusters' residuals each weighed by
 `auxiliary` weights ("rademacher", every pattern of signs when there are no more than `draws`, or "webb"): its p-value,
 with one row the 95% interval by inverting the test, and the draws. Defined when WildBootTests.jl is loaded.
